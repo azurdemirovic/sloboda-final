@@ -1,0 +1,45 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0a080f;
+}
+
+/* The screen: holds the 3D scene. */
+.stage {
+  position: fixed;
+  inset: 0;
+  container-type: size;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.scene.is-ready {
+  opacity: 1;
+}
+
+/* Phone preview on the laptop (temporary): the screen at a phone's size,
+   centred, scaled to fit the window. scene.js switches it on. */
+.phone-preview body {
+  background: #2a2830;
+}
+
+.phone-preview .stage {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 390px;
+  height: 844px;
+  transform: translate(-50%, -50%) scale(var(--preview-scale, 1));
+  border-radius: 44px;
+  overflow: hidden;
+  box-shadow: 0 0 0 10px #000, 0 20px 60px rgba(0, 0, 0, 0.5);
+}

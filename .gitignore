@@ -1,0 +1,12 @@
+# Dependencies and caches
+node_modules/
+__pycache__/
+*.pyc
+
+# Local Claude settings (launch.json is shared)
+.claude/settings.local.json
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini

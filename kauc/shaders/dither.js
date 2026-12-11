@@ -1,0 +1,129 @@
+/*
+  Model surface: the model itself, made of dither.
+
+  Each model is lit as normal (with its own textures, if it has any). Then,
+  pixel by pixel, how bright it came out decides back or front colour: the
+  brighter the spot, the more front-colour dots. So the model's form and
+  shading are drawn only in dots of two colours.
+
+  type:       the dot pattern. random, or an ordered 2x2 / 4x4 / 8x8 grid.
+  size:       how big one dot is, in screen pixels.
+  brightness: shifts the whole model towards front (+) or back (-).
+  contrast:   pushes light and dark further apart.
+*/
+import * as THREE from 'three';
+import { PALETTE } from '../../assets/palette.js';
+import { SIMPLEX_GLSL } from './simplex.js';
+
+export const DITHER_TYPES = ['random', '2x2', '4x4', '8x8'];
+
+// Shared with any other surface that wants the same dots (the background).
+export const DITHER_GLSL = /* glsl */`
+  uniform vec3  uBack;
+  uniform vec3  uFront;
+  uniform float uType;
+  uniform float uCellPx;
+  uniform float uBrightness;
+  uniform float uContrast;
+
+${SIMPLEX_GLSL}
+
+  // Ordered threshold grids, 0..1. Each size builds on the one below.
+  float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+  float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
+  float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }
+
+  float ditherThreshold(vec2 cell) {
+    if (uType < 0.5) return hash(cell + 17.0);
+    if (uType < 1.5) return bayer2(cell);
+    if (uType < 2.5) return bayer4(cell);
+    return bayer8(cell);
+  }
+`;
+
+// Runs on the finished lit colour, just before it is encoded for output.
+// Brightness is judged as it will look on screen, and the chosen palette
+// colour is handed back in linear light, so it comes out exact whether the
+// picture goes straight to the screen or through the lens pass first.
+export const DITHER_APPLY = /* glsl */`
+  {
+    vec3 seen = sRGBTransferOETF(vec4(gl_FragColor.rgb, 1.0)).rgb;
+    float lum = dot(seen, vec3(0.2126, 0.7152, 0.0722));
+    lum = clamp((lum - 0.5) * uContrast + 0.5 + uBrightness, 0.0, 1.0);
+    vec2 cell = floor(gl_FragCoord.xy / max(uCellPx, 1.0));
+    vec3 pick = lum > ditherThreshold(cell) ? uFront : uBack;
+    gl_FragColor.rgb = sRGBTransferEOTF(vec4(pick, 1.0)).rgb;
+  }
+`;
+
+function hexToVec3(hex, out) {
+  const n = parseInt(hex.slice(1), 16);
+  return out.set(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+}
+
+// The uniforms DITHER_GLSL reads, from one set of settings: colorBack,
+// colorFront (names from PALETTE), type, size, brightness, contrast.
+// pixelRatio: the renderer's, so 'size' stays in screen (CSS) pixels.
+export function ditherUniforms(params, pixelRatio) {
+  const uniforms = {
+    uBack:       { value: new THREE.Vector3() },
+    uFront:      { value: new THREE.Vector3() },
+    uType:       { value: 2 },
+    uCellPx:     { value: 2 },
+    uBrightness: { value: 0 },
+    uContrast:   { value: 1 },
+  };
+  setDither(uniforms, params, pixelRatio);
+  return uniforms;
+}
+
+// Writes changed settings into existing uniforms.
+export function setDither(uniforms, params, pixelRatio) {
+  hexToVec3(PALETTE[params.colorBack], uniforms.uBack.value);
+  hexToVec3(PALETTE[params.colorFront], uniforms.uFront.value);
+  uniforms.uType.value = DITHER_TYPES.indexOf(params.type);
+  uniforms.uCellPx.value = params.size * pixelRatio;
+  uniforms.uBrightness.value = params.brightness;
+  uniforms.uContrast.value = params.contrast;
+}
+
+export function createDitherSurface({ pixelRatio = 1 } = {}) {
+  return {
+    // Turns every mesh of one model into dither, with that model's settings:
+    // colorBack, colorFront (names from PALETTE), type, size, brightness,
+    // contrast. Keeps the model's textures, sides and cut-out edges.
+    cover(root, params) {
+      const uniforms = ditherUniforms(params, pixelRatio);
+
+      // Plain lit material keeping the model's own textures and colour;
+      // the dither is added at the very end.
+      const convert = (m) => {
+        const material = new THREE.MeshStandardMaterial({
+          color: m?.map ? 0xffffff : (m?.color ?? 0xffffff),
+          map: m?.map || null,
+          normalMap: m?.normalMap || null,
+          roughness: m?.roughness ?? 0.8,
+          metalness: m?.metalness ?? 0,
+          side: m?.side ?? THREE.FrontSide,
+          alphaTest: m?.alphaTest ?? 0,
+        });
+        material.onBeforeCompile = (shader) => {
+          Object.assign(shader.uniforms, uniforms);
+          shader.fragmentShader = DITHER_GLSL + shader.fragmentShader.replace(
+            '#include <colorspace_fragment>',
+            DITHER_APPLY + '\n#include <colorspace_fragment>'
+          );
+        };
+        return material;
+      };
+
+      root.traverse((c) => {
+        if (!c.isMesh) return;
+        c.material = Array.isArray(c.material) ? c.material.map(convert) : convert(c.material);
+      });
+
+      // Call after changing params to show the change.
+      return { params, apply: () => setDither(uniforms, params, pixelRatio) };
+    },
+  };
+}

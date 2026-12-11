@@ -1,0 +1,88 @@
+/* Neue Haas Grotesk Display (Commercial Type). One file for the whole site:
+   every page links this and uses font-family 'Neue Haas Grotesk Display'.
+
+   These are the TRIAL files: 74 characters each, without č ć š ž đ, / or :.
+   The browser draws those missing characters in Helvetica Neue / Arial
+   instead. Before the site goes live, replace them with the licensed web
+   files (.woff2) and update the src paths below. Nothing else has to change. */
+
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-15XXThin-Trial.otf') format('opentype');
+  font-weight: 100; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-16XXThinItalic-Trial.otf') format('opentype');
+  font-weight: 100; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-25XThin-Trial.otf') format('opentype');
+  font-weight: 200; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-26XThinItalic-Trial.otf') format('opentype');
+  font-weight: 200; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-35Thin-Trial.otf') format('opentype');
+  font-weight: 250; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-36ThinItalic-Trial.otf') format('opentype');
+  font-weight: 250; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-45Light-Trial.otf') format('opentype');
+  font-weight: 300; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-46LightItalic-Trial.otf') format('opentype');
+  font-weight: 300; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-55Roman-Trial.otf') format('opentype');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-56Italic-Trial.otf') format('opentype');
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-65Medium-Trial.otf') format('opentype');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-66MediumItalic-Trial.otf') format('opentype');
+  font-weight: 500; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-75Bold-Trial.otf') format('opentype');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-76BoldItalic-Trial.otf') format('opentype');
+  font-weight: 700; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-95Black-Trial.otf') format('opentype');
+  font-weight: 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Neue Haas Grotesk Display';
+  src: url('neue-haas-grotesk-display/NeueHaasGrotDisp-96BlackItalic-Trial.otf') format('opentype');
+  font-weight: 900; font-style: italic; font-display: swap;
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kokteli — Cafe bar Sloboda</title>
+  <!-- The two weights this page shows: fetched alongside the CSS, not after it. -->
+  <link rel="preload" href="../assets/fonts/neue-haas-grotesk-display/NeueHaasGrotDisp-75Bold-Trial.otf" as="font" type="font/otf" crossorigin />
+  <link rel="preload" href="../assets/fonts/neue-haas-grotesk-display/NeueHaasGrotDisp-55Roman-Trial.otf" as="font" type="font/otf" crossorigin />
+  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="kokteli.css" />
+</head>
+<body>
+
+  <canvas id="fluid" class="fluid" aria-hidden="true"></canvas>
+
+  <!-- The cocktail's name, one word per row, each row stretched to fill
+       the screen (built in app.js). -->
+  <h1 id="name" class="name" aria-live="polite"></h1>
+
+  <!-- Ingredients, 1-3 stretched rows along the bottom (built in app.js).
+       Screen readers get them from the list below instead. -->
+  <p id="ingredients" class="ingredients" aria-hidden="true"></p>
+
+  <!-- One screen of scroll per cocktail; it snaps, so every swipe lands on
+       the next drink. Also the full menu in plain text for screen readers.
+       The scrolling happens inside this fixed box, not on the page itself:
+       Safari only shows and hides its address bar when the page scrolls,
+       so this keeps the bar still and the screen from jumping. -->
+  <div id="scroller" class="scroller" tabindex="0" aria-label="Kokteli">
+    <ol id="track" class="track"></ol>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
