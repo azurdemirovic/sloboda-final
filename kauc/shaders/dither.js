@@ -77,10 +77,13 @@ export function ditherUniforms(params, pixelRatio) {
   return uniforms;
 }
 
+// A colour by its PALETTE name, or a '#rrggbb' given directly.
+const colour = (c) => PALETTE[c] ?? c;
+
 // Writes changed settings into existing uniforms.
 export function setDither(uniforms, params, pixelRatio) {
-  hexToVec3(PALETTE[params.colorBack], uniforms.uBack.value);
-  hexToVec3(PALETTE[params.colorFront], uniforms.uFront.value);
+  hexToVec3(colour(params.colorBack), uniforms.uBack.value);
+  hexToVec3(colour(params.colorFront), uniforms.uFront.value);
   uniforms.uType.value = DITHER_TYPES.indexOf(params.type);
   uniforms.uCellPx.value = params.size * pixelRatio;
   uniforms.uBrightness.value = params.brightness;

@@ -49,3 +49,16 @@ lowercase, "sloboda, solni trg 10" and "osamnaest sati dnevno, od 2000."
 (from the opening hours, 07:00 to 01:00), later with the word "sloboda"
 replaced by the logo in 3D, turning (extruded, glossy, in the logo's colours
 with white lettering). The flat SVG logo stays in `assets/logo/`.
+
+## Couch scene: cut-out (2026-12-11)
+
+- The whole group (rug, couch, the three guys, the mixer) sits on one flat cut-out shape, like a figure cut from a printed page with scissors. Reference: the user's picture of a halftone city skyline cut out with a thick yellow band, on pink.
+- The shape follows the group's outline, re-cut a few times a second as the guys move, so it moves in steps like paper re-cut frame by frame (trying 8 times a second). The guys themselves move smoothly; stepped stop-motion for them was tried and dropped. Before that it stayed still, cut round the original pose; that is still possible.
+- Edge: blocky straight cuts that never cut into the models, with a band of the same width all round. Irregular breaks were tried and are off for now.
+- Colours so far: shape indigo, background sienna (a warm ochre). The guy on the left is now violet and soft pink instead of orange and yellow.
+
+## Colour palettes (2026-12-12)
+
+- The user doesn't like the sienna (orange) background. Nine full colour sets to browse in a dropdown, each colouring everything: background, cut-out and every model's two dither colours. Names: salvia, riso, olive, lavender, mint, coral, concrete, night, and sienna (the old one, kept for comparison).
+- All colours of the new sets come from Sanzo Wada's "A Dictionary of Color Combinations", picked so that as many of them as possible appear together in the book's combinations. The left guy keeps violet and soft pink in salvia (the user's pick).
+- Chosen for now (2026-12-12): the olive palette. Cut-out: blocky, faint (13% opacity), thin band, re-cut 3 times a second. All sliders removed.

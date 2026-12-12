@@ -13,4 +13,8 @@ export const PALETTE = {
   // which sits opposite its oranges, yellows and reds. Used on the carpet.
   indigo:  '#2b3a6b',
   blue:    '#4f6bc9',
+  // Added 2026-12-11 for the guy on the left (not yet seen by the client):
+  // a soft violet and a soft pink.
+  violet:     '#a36aa5',
+  corinthian: '#f8b6ba',
 };

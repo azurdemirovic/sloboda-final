@@ -1,11 +1,13 @@
 /*
   Fisheye lens over the finished picture.
 
-  The scene is drawn into a picture first, then laid on the screen through
-  a lens that bulges the middle out and pulls the edges in.
+  The finished picture is drawn into a texture first, then laid on the
+  screen through a lens that bulges the middle out and pulls the edges in.
 
-  strength: how strong the bulge is, 0 = off (the scene goes straight to
-            the screen and this pass is skipped).
+  draw:     draws the finished picture into the target it is given
+            (null = straight to the screen).
+  strength: how strong the bulge is, 0 = off (draw goes straight to the
+            screen and this pass is skipped).
   zoom:     crops in, to push the bent corners off the screen.
 */
 import * as THREE from 'three';
@@ -43,10 +45,7 @@ const fragmentShader = /* glsl */`
 `;
 
 export function createLens(renderer, outsideColor) {
-  const picture = new THREE.WebGLRenderTarget(1, 1, {
-    type: THREE.HalfFloatType,
-    samples: 4,
-  });
+  const picture = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
 
   const material = new THREE.ShaderMaterial({
     vertexShader,
@@ -76,15 +75,18 @@ export function createLens(renderer, outsideColor) {
       picture.setSize(size.x, size.y);
       material.uniforms.uAspect.value = size.x / size.y;
     },
-    render(scene, camera, strength, zoom) {
+    // The colour drawn outside the bent picture.
+    setOutside(color) {
+      material.uniforms.uOutside.value.set(color);
+    },
+    render(draw, strength, zoom) {
       if (strength <= 0 && zoom === 1) {
-        renderer.render(scene, camera);
+        draw(null);
         return;
       }
       material.uniforms.uStrength.value = strength;
       material.uniforms.uZoom.value = zoom;
-      renderer.setRenderTarget(picture);
-      renderer.render(scene, camera);
+      draw(picture);
       renderer.setRenderTarget(null);
       renderer.render(lensScene, lensCamera);
     },
