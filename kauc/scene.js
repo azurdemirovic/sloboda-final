@@ -9,16 +9,14 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createDitherSurface } from './shaders/dither.js';
 import { createCarpet } from './carpet.js';
 import { createLens } from './shaders/lens.js';
-import { createCutout, measureCoverage, traceOutlines } from './cutout.js';
 import { createSquare } from './square.js';
 
 /* ── Settings ─────────────────────────────────────────────── */
 // Colour sets. Each one colours everything:
-// the background, the cut-out (cutout2 is the second colour of its 'double'
-// and 'shadow' styles) and every model's dither dots as [dark, light].
+// the background and every model's dither dots as [dark, light].
 const PALETTES = {
   salvia: {   // dusty blue
-    background: '#97acc8', cutout: '#ffffff', cutout2: '#12354e',
+    background: '#97acc8',
     couch:   ['#12354e', '#fcc79b'],
     person2: ['#a36aa5', '#f8b6ba'],
     person3: ['#ae5224', '#fdbf68'],
@@ -27,7 +25,7 @@ const PALETTES = {
     carpet:  ['#40456a', '#b5b1d8'],
   },
   riso: {   // pink and yellow, like a riso print
-    background: '#f37f94', cutout: '#f8ed43', cutout2: '#1e0e3f',
+    background: '#f37f94',
     couch:   ['#1c4286', '#bce4e5'],
     person2: ['#111314', '#f8ed43'],
     person3: ['#4f4086', '#f9c1ce'],
@@ -36,7 +34,7 @@ const PALETTES = {
     carpet:  ['#1e0e3f', '#f8b6ba'],
   },
   olive: {   // olive green, 70s
-    background: '#c1c494', cutout: '#ff0000', cutout2: '#fbe6a0',
+    background: '#c1c494',
     couch:   ['#a84222', '#fbe6a0'],
     person2: ['#6450a1', '#bce4e5'],
     person3: ['#644b1e', '#e2b540'],
@@ -52,7 +50,7 @@ const PALETTES = {
     },
   },
   lavender: {   // soft lavender
-    background: '#b5b1d8', cutout: '#501345', cutout2: '#f5ecc2',
+    background: '#b5b1d8',
     couch:   ['#00978d', '#f5ecc2'],
     person2: ['#dd4027', '#fcc79b'],
     person3: ['#704357', '#ca92a8'],
@@ -61,7 +59,7 @@ const PALETTES = {
     carpet:  ['#6450a1', '#bce4e5'],
   },
   mint: {   // mint green
-    background: '#96d1aa', cutout: '#7d133a', cutout2: '#ffefae',
+    background: '#96d1aa',
     couch:   ['#704357', '#e0b3b6'],
     person2: ['#006eb8', '#ffefae'],
     person3: ['#4b3317', '#f3a257'],
@@ -70,7 +68,7 @@ const PALETTES = {
     carpet:  ['#59256a', '#f48067'],
   },
   coral: {   // coral pink with cobalt
-    background: '#f58e84', cutout: '#1c4286', cutout2: '#f5ecc2',
+    background: '#f58e84',
     couch:   ['#00978d', '#f5ecc2'],
     person2: ['#6450a1', '#b5b1d8'],
     person3: ['#82241f', '#fdd4bd'],
@@ -79,7 +77,7 @@ const PALETTES = {
     carpet:  ['#005b8d', '#a7d4e4'],
   },
   concrete: {   // cool grey with red
-    background: '#b6bfc1', cutout: '#dd4027', cutout2: '#111314',
+    background: '#b6bfc1',
     couch:   ['#34454c', '#ffffff'],
     person2: ['#111314', '#ffefae'],
     person3: ['#4b3317', '#eeb480'],
@@ -88,7 +86,7 @@ const PALETTES = {
     carpet:  ['#051230', '#a5c8d1'],
   },
   night: {   // deep blue, bright yellow
-    background: '#12354e', cutout: '#f99d1b', cutout2: '#f27291',
+    background: '#12354e',
     couch:   ['#00939b', '#bce4e5'],
     person2: ['#bf5892', '#f9c1ce'],
     person3: ['#ae5224', '#fdbf68'],
@@ -97,7 +95,7 @@ const PALETTES = {
     carpet:  ['#111314', '#a5c8d1'],
   },
   sienna: {   // the first one: warm ochre
-    background: '#bb7125', cutout: '#2b3a6b', cutout2: '#ebdfcc',
+    background: '#bb7125',
     couch:   ['#077783', '#ebdfcc'],
     person2: ['#a36aa5', '#f8b6ba'],
     person3: ['#4b1306', '#cc4306'],
@@ -108,7 +106,7 @@ const PALETTES = {
 
   // New sets (2026-12-13), not tried yet.
   ecru: {   // warm beige with deep blue and brick
-    background: '#c2ae93', cutout: '#1c4286', cutout2: '#f5ecc2',
+    background: '#c2ae93',
     couch:   ['#82241f', '#fdd4bd'],
     person2: ['#005b8d', '#a7d4e4'],
     person3: ['#4b3317', '#e2b540'],
@@ -117,7 +115,7 @@ const PALETTES = {
     carpet:  ['#1c4286', '#ebd3a2'],
   },
   calamine: {   // turquoise with red and yellow
-    background: '#78cdd0', cutout: '#cb2f43', cutout2: '#fff200',
+    background: '#78cdd0',
     couch:   ['#501345', '#f9c1ce'],
     person2: ['#c16b27', '#ffdd00'],
     person3: ['#1c4286', '#ffffff'],
@@ -126,7 +124,7 @@ const PALETTES = {
     carpet:  ['#064f6e', '#f8b6ba'],
   },
   lemon: {   // loud lemon yellow, indigo and pink
-    background: '#f8ed43', cutout: '#1e0e3f', cutout2: '#f37f94',
+    background: '#f8ed43',
     couch:   ['#1e0e3f', '#f37f94'],
     person2: ['#00978d', '#ffffff'],
     person3: ['#dd4027', '#fdc57e'],
@@ -135,7 +133,7 @@ const PALETTES = {
     carpet:  ['#cc1236', '#f9c1ce'],
   },
   cinnamon: {   // pinkish cinnamon, navy and wine
-    background: '#eeb480', cutout: '#12354e', cutout2: '#fbe6a0',
+    background: '#000000',   // background was '#eeb480'
     couch:   ['#12354e', '#a7d4e4'],
     person2: ['#7d133a', '#f27291'],
     person3: ['#1a7444', '#c7d14f'],
@@ -153,7 +151,7 @@ const PALETTES = {
     },
   },
   plum: {   // dark: deep purple with pinks and gold
-    background: '#501345', cutout: '#f8b6ba', cutout2: '#e2b540',
+    background: '#501345',
     couch:   ['#b73f74', '#f9c1ce'],
     person2: ['#00939b', '#bce4e5'],
     person3: ['#c16b27', '#fdc57e'],
@@ -162,7 +160,7 @@ const PALETTES = {
     carpet:  ['#704357', '#ca92a8'],
   },
   forest: {   // dark: deep green with gold and rust
-    background: '#253122', cutout: '#e2b540', cutout2: '#f5ecc2',
+    background: '#253122',
     couch:   ['#437742', '#c7d14f'],
     person2: ['#a84222', '#eea78c'],
     person3: ['#006eb8', '#a7d4e4'],
@@ -171,7 +169,7 @@ const PALETTES = {
     carpet:  ['#555832', '#c5a56e'],
   },
   laelia: {   // dusty pink with dark teal
-    background: '#ca92a8', cutout: '#004f46', cutout2: '#ffefae',
+    background: '#ca92a8',
     couch:   ['#004f46', '#b5decc'],
     person2: ['#501345', '#f9c1ce'],
     person3: ['#c16b27', '#ffdd00'],
@@ -180,7 +178,7 @@ const PALETTES = {
     carpet:  ['#7a4456', '#ebd3a2'],
   },
   glaucous: {   // pale sage grey with red and slate
-    background: '#b4cdc2', cutout: '#a62c37', cutout2: '#111314',
+    background: '#b4cdc2',
     couch:   ['#34454c', '#f5ecc2'],
     person2: ['#bf5892', '#f9c1ce'],
     person3: ['#986f2d', '#fdbf68'],
@@ -189,7 +187,7 @@ const PALETTES = {
     carpet:  ['#004f46', '#b7c2a9'],
   },
   ochre: {   // mustard yellow with purple
-    background: '#e2b540', cutout: '#59256a', cutout2: '#f5ecc2',
+    background: '#e2b540',
     couch:   ['#59256a', '#ca92a8'],
     person2: ['#005b8d', '#bce4e5'],
     person3: ['#762c19', '#f6917e'],
@@ -198,7 +196,7 @@ const PALETTES = {
     carpet:  ['#653514', '#ebd3a2'],
   },
   cream: {   // pale cream, primary red, blue and yellow
-    background: '#f5ecc2', cutout: '#e31f26', cutout2: '#111314',
+    background: '#f5ecc2',
     couch:   ['#006eb8', '#ffffff'],
     person2: ['#111314', '#f8ed43'],
     person3: ['#e31f26', '#f9c1ce'],
@@ -207,7 +205,7 @@ const PALETTES = {
     carpet:  ['#40456a', '#fdd4bd'],
   },
   ink: {   // dark: near-black with white and bright colours
-    background: '#111314', cutout: '#ffffff', cutout2: '#e31f26',
+    background: '#111314',
     couch:   ['#34454c', '#a2b0ad'],
     person2: ['#e31f26', '#f9c1ce'],
     person3: ['#0093a5', '#bce4e5'],
@@ -281,54 +279,32 @@ renderer.setSize(viewSize().w, viewSize().h, false);
 
 const scene = new THREE.Scene();
 
-// The square behind is drawn on its own canvas under the cut-out, so the
-// cut-out hides it round the couch group (and it can be blurred apart).
+// The square behind is drawn on its own canvas under the couch scene, so it
+// can be blurred apart.
 const backCanvas = document.querySelector('.backdrop');
 const backRenderer = new THREE.WebGLRenderer({ canvas: backCanvas, antialias: true, alpha: true });
 backRenderer.setClearColor(0x000000, 0);
 backRenderer.setPixelRatio(renderer.getPixelRatio());
 backRenderer.setSize(viewSize().w, viewSize().h, false);
 const backScene = new THREE.Scene();
-const BACKDROP = { blur: 1 };   // px
-const applyBlur = () => document.documentElement.style.setProperty('--backdrop-blur', BACKDROP.blur + 'px');
-applyBlur();
+// How the square behind looks: blur (CSS px), pixel (1 = sharp pixels,
+// lower = drawn at that share of the resolution, blocky), opacity (0..1,
+// fades into the background), brightness, contrast, saturate (1 = as is).
+const BACKDROP = { blur: 6.4, pixel: 1, opacity: 1, brightness: 1.13, contrast: 2, saturate: 2 };
+function applyBackdrop() {
+  const b = BACKDROP;
+  backCanvas.style.filter = `blur(${b.blur}px) brightness(${b.brightness}) contrast(${b.contrast}) saturate(${b.saturate})`;
+  backCanvas.style.setProperty('--backdrop-opacity', b.opacity);
+  backCanvas.style.imageRendering = b.pixel < 1 ? 'pixelated' : '';
+  backRenderer.setPixelRatio(renderer.getPixelRatio() * b.pixel);
+  backRenderer.setSize(viewSize().w, viewSize().h, false);
+}
+applyBackdrop();
 
 const lens = createLens(renderer, look().background);
 
-// The cut-out behind the group (rug, couch, guys, mixer): one flat shape
-// following the group's outline in its original pose, with a band round it
-// and hard, straight cuts. It does not move.
-// Its colours come from the palette. width: the band round the group, in CSS px, the
-// same all round; cut: how far a straight cut may stand off the group's
-// edge, in CSS px (higher = fewer, longer, blockier cuts); breaks: CSS px
-// between extra corners that break up long cuts (0 = none, for now); jag:
-// CSS px those corners stick out, for an uneven, hand-cut edge; follow: how
-// many times a second the shape is re-cut to follow the guys (0 = it stays
-// still, cut round the original pose).
-// style: one of CUTOUT_STYLES (cutout.js); opacity: 0 = see-through, 1 = solid.
-// sync: re-cut it when the people behind jump, instead of `follow` times a second (testing).
-const CUTOUT = { style: 'blocky', opacity: 1, width: 8.5, cut: 6, breaks: 0, jag: 0, follow: 3, sync: false };
-
-const cutoutCanvas = document.querySelector('.cutout');
-const cutout = createCutout(cutoutCanvas);
-
-function drawCutout() {
-  const pr = renderer.getPixelRatio();
-  cutout.draw({
-    background: look().background,
-    style: CUTOUT.style,
-    color: look().cutout,
-    color2: look().cutout2,
-    width: CUTOUT.width * pr,
-    cut: CUTOUT.cut * pr,
-    breaks: CUTOUT.breaks * pr,
-    jag: CUTOUT.jag * pr,
-    opacity: CUTOUT.opacity,
-  });
-}
-
 // Colours everything from the chosen palette: background (also round the
-// lens, on the page and the phone's toolbar tint), cut-out and models.
+// lens, on the page and the phone's toolbar tint) and models.
 function applyPalette() {
   const p = look();
   for (const [id, model] of Object.entries(looks)) {
@@ -340,7 +316,6 @@ function applyPalette() {
   document.querySelector('.stage').style.background = p.background;
   document.querySelector('meta[name="theme-color"]').setAttribute('content', p.background);
   square?.recolour(squareColours(p));
-  drawCutout();
 }
 
 lens.setSize();
@@ -632,32 +607,12 @@ function placeCamera(time) {
   camera.rotateZ(deg(FRAME.roll));
 }
 
-// Measures the cut-out from the group: as it stands right now when it
-// follows them, otherwise in its original pose (the start of the animation).
-function measureCutout() {
-  const buffer = renderer.getDrawingBufferSize(new THREE.Vector2());
-  if (cutoutCanvas.width !== buffer.x || cutoutCanvas.height !== buffer.y) cutout.setSize(buffer.x, buffer.y);
-  const times = mixers.map((m) => m.time);
-  const coverage = measureCoverage(renderer, scene, camera, 1, () => {
-    if (!CUTOUT.follow) mixers.forEach((m) => m.setTime(0));
-  });
-  if (!CUTOUT.follow) mixers.forEach((m, i) => m.setTime(times[i]));   // carry on where they were
-  cutout.setOutlines(traceOutlines(coverage), buffer.x / coverage.w);
-  drawCutout();
-}
-
-let sinceCut = 0;
-
-let remeasure = 0;
 function resize() {
   fitPreview();
   renderer.setSize(viewSize().w, viewSize().h, false);
-  backRenderer.setSize(viewSize().w, viewSize().h, false);
+  applyBackdrop();
   lens.setSize();
   frame();
-  // Measuring takes a moment: wait until the resizing stops.
-  clearTimeout(remeasure);
-  if (mixers.length) remeasure = setTimeout(measureCutout, 200);
 }
 window.addEventListener('resize', resize);
 
@@ -670,16 +625,7 @@ function tick() {
 
   mixers.forEach((m) => m.update(dt));
   spinDisks(dt);
-  const jumped = square?.update(dt);
-
-  // Re-cut the shape round them a few times a second.
-  sinceCut += dt;
-  const recut = CUTOUT.sync && square ? jumped : CUTOUT.follow > 0 && sinceCut >= 1 / CUTOUT.follow;
-  if (recut) {
-    sinceCut = 0;
-    measureCutout();
-  }
-
+  square?.update(dt);
   lens.render((target) => {
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
@@ -692,10 +638,8 @@ loadAll().then(() => {
   frame();
   applyLight();
   applyPalette();
-  measureCutout();
   renderer.setAnimationLoop(tick);
   canvas.classList.add('is-ready');
-  cutoutCanvas.classList.add('is-ready');
 
   // The square behind comes in once it has loaded.
   createSquare({ loader, surface, camera, renderer: backRenderer, colours: squareColours(look()) }).then((s) => {

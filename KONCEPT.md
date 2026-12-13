@@ -74,3 +74,11 @@ with white lettering). The flat SVG logo stays in `assets/logo/`.
 - They move in jumps, like a cut-out moved by hand: the pose holds, then jumps on a steady beat, 8.5 times a second. Each jump shows a strong pose of the movement (where it turns round or holds), not just any moment. They are knocked about only as they arrive, then stand still. The couch guys move smoothly.
 - 2026-12-13: the square plays short acts, one at a time, on a loop in a fixed order, a few seconds each, for a fast, busy feel: two talking, someone walking by (each way), two dancing, a pair chatting on the right. One dancing alone was tried and switched off. All the same size as the first two.
 - Acts don't overlap and switch quickly (2–3 s each, almost no gap). They just pop in and out on a jump, no transition. Tried and dropped: a dot dissolve, a silhouette flash, a silhouette melting into the dots.
+
+## Couch scene: dropped, 2026-12-13
+
+- The 3D logo on top (extruded from the logo SVG, glossy or in dots by its shading, swaying): tried, then taken out of the code. The flat logo stays in `assets/logo/`.
+- The cut-out round the couch group: taken out of the code. The people behind now show wherever the couch group doesn't cover them.
+- The background is black now (was the cinnamon pink).
+- Acts behind, chosen 2026-12-13 (in this order, on a loop): talk, walk by, dance, chat, walk back, a crowd of 10 all round behind the couch, two walking together, three talking in a ring, a dance trio, one dancing with two watching. Tried and dropped: two walkers crossing, a couple dancing close, a line of five dancers, a walker passing dancers, talking and dancing at once, someone playing records at the back.
+- The square behind is much softer and punchier: blurred about 6 px, with stronger contrast and saturation.

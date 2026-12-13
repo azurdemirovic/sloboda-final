@@ -15,7 +15,6 @@ html, body {
 }
 
 .scene,
-.cutout,
 .backdrop {
   position: absolute;
   inset: 0;
@@ -27,18 +26,17 @@ html, body {
 }
 
 .scene.is-ready,
-.cutout.is-ready,
 .backdrop.is-ready {
   opacity: 1;
 }
 
-.backdrop {
-  filter: blur(var(--backdrop-blur, 0px));
+/* Its blur and the rest are set from scene.js (BACKDROP). */
+.backdrop.is-ready {
+  opacity: var(--backdrop-opacity, 1);
 }
 
 /* Layers, back to front. */
 .backdrop { z-index: 1; }
-.cutout   { z-index: 3; }
 .scene    { z-index: 5; }
 
 /* Phone preview on the laptop (temporary): the page at the size an iPhone 13

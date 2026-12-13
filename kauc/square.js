@@ -1,8 +1,8 @@
 /*
   Behind the couch: a busy square, shown in short acts on a loop. People pop
-  in for a few seconds and pop out again: two talking, somebody walking by,
-  two dancing, a pair chatting on the other side, somebody walking back.
-  One act at a time, always in this order, with a short gap between.
+  in for a few seconds and pop out again: people talking, walking by,
+  dancing, a big crowd, a dancer with people watching (ACTS). One
+  act at a time, always in this order, with a short gap between.
 
   They just pop in and pop out, on a jump, with no fade.
 
@@ -51,6 +51,42 @@ const ACTS = [
   ] },
   { name: 'walk back', time: [2, 2.4], people: [
     { body: 'three', walk: [30, -34], z: -43, speed: 1.1 },
+  ] },
+  // A big crowd all round behind the couch.
+  { name: 'crowd', time: [3, 4], people: [
+    { body: 'two',      x: -30, z: -40, turn: 30 },
+    { body: 'eleven',   x: -23, z: -36, turn: 10 },
+    { body: 'one',      x: -17, z: -44, turn: 160 },
+    { body: 'nine',     x: -11, z: -38, turn: -15 },
+    { body: 'five',     x: -5,  z: -46, turn: -160 },
+    { body: 'fourteen', x: 1,   z: -36, turn: 20 },
+    { body: 'ten',      x: 8,   z: -42, turn: -30 },
+    { body: 'six',      x: 14,  z: -37, turn: -100 },
+    { body: 'thirteen', x: 20,  z: -44, turn: 15 },
+    { body: 'seven',    x: 27,  z: -39, turn: -60 },
+  ] },
+  // Two walking along together.
+  { name: 'walking together', time: [2.2, 2.6], people: [
+    { body: 'three', walk: [-36, 28], z: -38, speed: 1 },
+    { body: 'three', walk: [-41, 23], z: -42, speed: 1.05 },
+  ] },
+  // Three standing in a ring, talking.
+  { name: 'three talking', time: [2.5, 3.5], people: [
+    { body: 'one',  x: -14, z: -36, turn: 120 },
+    { body: 'five', x: -4,  z: -35, turn: -120 },
+    { body: 'six',  x: -9,  z: -43, turn: 180 },
+  ] },
+  // Three dancing side by side.
+  { name: 'dance trio', time: [2, 3], people: [
+    { body: 'eleven',  x: -12, z: -37, turn: 15 },
+    { body: 'fifteen', x: -2,  z: -36, turn: 0 },
+    { body: 'nine',    x: 8,   z: -37, turn: -15 },
+  ] },
+  // One dancing, two watching.
+  { name: 'dancer and watchers', time: [2.5, 3.5], people: [
+    { body: 'eight', x: 0,   z: -38, turn: 0 },
+    { body: 'one',   x: -14, z: -36, turn: 70 },
+    { body: 'seven', x: 13,  z: -36, turn: -70 },
   ] },
 ];
 
@@ -209,12 +245,13 @@ export async function createSquare({ loader, surface, camera, renderer, colours 
   let clock = 0;
   let next = 0;          // index of the next act
   let nextStart = 0.5;
-  let shown = null;      // { act, start, end, step (jumps since they popped in) }
+  let shown = null;      // { act, start, end, length, step (jumps since they popped in) }
 
   function begin() {
     const act = acts[next];
     next = (next + 1) % acts.length;
-    shown = { act, start: clock, end: clock + between(act.time), step: 0 };
+    const length = between(act.time);
+    shown = { act, start: clock, end: clock + length, length, step: 0 };
     // Each time from somewhere else in their movements.
     for (const one of act.cast) {
       if (one.action) one.playing = Math.random() * one.action.getClip().duration;
@@ -270,7 +307,7 @@ export async function createSquare({ loader, surface, camera, renderer, colours 
             one.action.time = nearestPose(one.poses, one.playing, duration);
             one.mixer.update(0);
           }
-          place(one, Math.min((clock - start) / (shown.end - start), 1), shake);
+          place(one, Math.min((clock - start) / shown.length, 1), shake);
         }
       }
       if (jumped) held = 0;
