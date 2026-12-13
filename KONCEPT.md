@@ -61,4 +61,16 @@ with white lettering). The flat SVG logo stays in `assets/logo/`.
 
 - The user doesn't like the sienna (orange) background. Nine full colour sets to browse in a dropdown, each colouring everything: background, cut-out and every model's two dither colours. Names: salvia, riso, olive, lavender, mint, coral, concrete, night, and sienna (the old one, kept for comparison).
 - All colours of the new sets come from Sanzo Wada's "A Dictionary of Color Combinations", picked so that as many of them as possible appear together in the book's combinations. The left guy keeps violet and soft pink in salvia (the user's pick).
-- Chosen for now (2026-12-12): the olive palette. Cut-out: blocky, faint (13% opacity), thin band, re-cut 3 times a second. All sliders removed.
+- Chosen 2026-12-13: cinnamon (pinkish cinnamon, navy outline). Picker removed.
+- 2026-12-13: eleven more sets to try, from the same book: ecru, calamine (turquoise), lemon, cinnamon, plum (dark), forest (dark), laelia (dusty pink), glaucous (sage grey), ochre, cream, ink (near-black).
+- Chosen for now (2026-12-12): the olive palette. Cut-out: blocky, thin band, re-cut 3 times a second. Since 2026-12-13: solid red (#ff0000, full opacity); the people behind blurred 1px.
+
+## Couch scene: the square behind (2026-12-12, in progress)
+
+- Behind the couch: only two close people, on their own layer under the cut-out (the cut-out hides them round the group), which can be blurred.
+- Tried and taken out: trees from the photo of the square, the fountain, benches, a far crowd. No photo of the square in the background.
+- The close people stand behind the couch: simplified, in coarse dots, each in two colours of the palette. The dots lie on their bodies and move with them (not a still screen pattern they move under).
+- The people are the crowd characters from the earlier Sloboda project.
+- They move in jumps, like a cut-out moved by hand: the pose holds, then jumps on about 8.5 times a second, unevenly, knocked a little off its place each time. The couch guys move smoothly.
+- 2026-12-13: the square plays short acts, one at a time, on a loop in a fixed order, a few seconds each, for a fast, busy feel: two talking, someone walking by (each way), two dancing, a pair chatting on the right. One dancing alone was tried and switched off. All the same size as the first two.
+- Acts don't overlap. Coming and going: they just pop in and out, with a flat silhouette for two jumps on each side (a dot dissolve was tried and dropped). All on the jumps.

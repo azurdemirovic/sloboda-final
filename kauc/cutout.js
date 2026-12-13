@@ -11,7 +11,9 @@
 
   measure(): renders the scene at a number of moments into a small,
              see-through picture and keeps every pixel any model covered.
-  draw():    paints background, then the shape with its band.
+  draw():    paints the shape with its band (the rest stays see-through, so
+             what is behind shows), solid in the background colour under it,
+             so the shape hides what is behind it.
 */
 import * as THREE from 'three';
 
@@ -338,9 +340,20 @@ export function createCutout(canvas) {
     // far apart its extra corners are and how far they stick out, 0 = auto),
     // opacity (0 = see-through, 1 = solid; the whole shape at once).
     draw({ background, color, color2 = color, style = 'blocky', width, cut, breaks = 0, jag = 0, opacity = 1 }) {
-      ctx.fillStyle = background;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (!outlines.length) return;
+      // The shape laid on: solid in the background colour first, then in
+      // its own colour with its opacity.
+      const layOn = (image, w, h) => {
+        ctx.drawImage(image, 0, 0, w, h);
+        ctx.globalCompositeOperation = 'source-atop';
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = opacity;
+        ctx.drawImage(image, 0, 0, w, h);
+        ctx.globalAlpha = 1;
+      };
       const list = shapes(style, width, cut, breaks, jag);
 
       if (style === 'stairs') {
@@ -358,9 +371,7 @@ export function createCutout(canvas) {
         for (let i = 3; i < image.data.length; i += 4) image.data[i] = image.data[i] > 100 ? 255 : 0;
         s.putImageData(image, 0, 0);
         ctx.imageSmoothingEnabled = false;
-        ctx.globalAlpha = opacity;
-        ctx.drawImage(small, 0, 0, w * step, h * step);
-        ctx.globalAlpha = 1;
+        layOn(small, w * step, h * step);
         ctx.imageSmoothingEnabled = true;
         return;
       }
@@ -375,9 +386,7 @@ export function createCutout(canvas) {
       if (style === 'shadow') paint(lctx, list, color2, width, 'miter', width * 0.9, width * 0.9);
       if (style === 'double') paint(lctx, list, color2, width * 1.7);
       paint(lctx, list, color, width, style === 'smooth' ? 'round' : 'miter');
-      ctx.globalAlpha = opacity;
-      ctx.drawImage(layer, 0, 0);
-      ctx.globalAlpha = 1;
+      layOn(layer, layer.width, layer.height);
     },
   };
 }

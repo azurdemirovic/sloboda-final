@@ -5,7 +5,9 @@ html, body {
   background: #c1c494;   /* the palette's background, scene.js */
 }
 
-/* The screen: holds the 3D scene. */
+/* The screen: holds the 3D scene, in layers: the square behind (blurred
+   as set in scene.js), the cut-out shape, then the couch group. Its
+   background is the palette's, set by scene.js. */
 .stage {
   position: fixed;
   inset: 0;
@@ -13,7 +15,8 @@ html, body {
 }
 
 .scene,
-.cutout {
+.cutout,
+.backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -24,9 +27,19 @@ html, body {
 }
 
 .scene.is-ready,
-.cutout.is-ready {
+.cutout.is-ready,
+.backdrop.is-ready {
   opacity: 1;
 }
+
+.backdrop {
+  filter: blur(var(--backdrop-blur, 0px));
+}
+
+/* Layers, back to front. */
+.backdrop { z-index: 1; }
+.cutout   { z-index: 3; }
+.scene    { z-index: 5; }
 
 /* Phone preview on the laptop (temporary): the page at the size an iPhone 13
    shows it in Safari (390 × 664, PHONE in scene.js), centred, scaled to fit

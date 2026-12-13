@@ -81,7 +81,14 @@ function dropUnused(doc) {
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(0)} KB`;
 
-for (const file of (await readdir(SOURCES)).filter((f) => f.endsWith('.glb'))) {
+// Every .glb in tools/sources, and in its crowd folder (the people on the
+// square behind) into assets/models/crowd.
+const MODELS = [
+  ...(await readdir(SOURCES)).filter((f) => f.endsWith('.glb')),
+  ...(await readdir(path.join(SOURCES, 'crowd'))).filter((f) => f.endsWith('.glb')).map((f) => 'crowd/' + f),
+];
+
+for (const file of MODELS) {
   const src = path.join(SOURCES, file);
   const out = path.join(OUT, file);
   const doc = await io.read(src);
