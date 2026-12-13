@@ -4,14 +4,16 @@
   two dancing, a pair chatting on the other side, somebody walking back.
   One act at a time, always in this order, with a short gap between.
 
-  Coming and going, they are a flat silhouette in their dark colour for a
-  couple of jumps.
+  They just pop in and pop out, on a jump, with no fade.
 
   Everyone is simplified, in coarse dots, in two colours of the palette,
   and moves in jumps, like a cut-out moved by hand: the pose holds, then
-  everyone jumps on together, several times a second, unevenly, with a
-  little shake. Popping in and out, and the walker's steps, happen on the
-  jumps.
+  everyone jumps on together, on a steady beat. Each jump shows one of the
+  strong poses of their movement (where it turns round or holds, found
+  once when the characters load), not just any moment of it, so each held
+  pose reads clearly. They are knocked about a little only as they arrive,
+  then stand still in place. Popping in and out, and the walker's steps,
+  happen on the jumps.
 
   createSquare({ loader, surface, camera, renderer, colours })
     → { group, update(dt) → true when they jumped, recolour(colours) }
@@ -32,39 +34,43 @@ const GROUND = { y: -14.4, z: -36, height: 32.5 };
 // movement. A walker has walk: [from x, to x] instead of x, and turns to
 // face the way they go.
 const ACTS = [
-  { name: 'talk', time: [3, 4.5], people: [
+  { name: 'talk', time: [2, 3], people: [
     { body: 'two',  x: -16.9, z: -37.1, turn: 147, speed: 1.1 },
     { body: 'four', x: -7.1,  z: -34.5, turn: -127, speed: 1.25 },
   ] },
-  { name: 'walk by', time: [2.6, 3.2], people: [
+  { name: 'walk by', time: [2, 2.4], people: [
     { body: 'three', walk: [-34, 30], z: -40, speed: 1 },
   ] },
-  { name: 'dance', time: [3, 4], people: [
+  { name: 'dance', time: [2, 2.8], people: [
     { body: 'ten',      x: -14, z: -37, turn: 55,  speed: 1 },
     { body: 'thirteen', x: -5,  z: -35, turn: -55, speed: 1.05 },
   ] },
-  { name: 'chat', time: [3, 4.5], people: [
+  { name: 'chat', time: [2, 3], people: [
     { body: 'six',   x: 7,  z: -35, turn: -60, speed: 1.1 },
     { body: 'seven', x: 16, z: -37, turn: 70,  speed: 1 },
   ] },
-  { name: 'walk back', time: [2.6, 3.2], people: [
+  { name: 'walk back', time: [2, 2.4], people: [
     { body: 'three', walk: [30, -34], z: -43, speed: 1.1 },
   ] },
 ];
 
 // The empty gap between acts, in seconds: [shortest, longest].
-const GAP = [0.2, 1];
+const GAP = [0.05, 0.25];
 
-// How many jumps people are a silhouette when they come and when they go.
-const SILHOUETTE = 2;
 
 // Their dots (colours come from the palette).
 const DOTS = { type: '4x4', size: 1, brightness: 0, contrast: 3.5 };
 
-// Jumps: how many a second, how uneven their timing (0 = like a clock),
-// and how far each pose is knocked off its place: shake (world units),
-// shakeTurn and shakeLean (degrees; lean = tipping to the side).
-const JUMP = { rate: 8.5, uneven: 0.42, shake: 0.35, shakeTurn: 1.5, shakeLean: 0 };
+// Jumps: how many a second (a steady beat), and, as people arrive, how far
+// each pose is knocked off its place: shake (world units), shakeTurn and
+// shakeLean (degrees; lean = tipping to the side), over the first
+// `settle` jumps, less each time; then they stand still.
+const JUMP = { rate: 8.5, shake: 0.35, shakeTurn: 1.5, shakeLean: 0, settle: 3 };
+
+// Strong poses: the movement is looked at this many times a second, and
+// poses closer together than `apart` seconds count as one; where there is
+// a long smooth stretch with none, one is added every `most` seconds.
+const POSES = { look: 30, apart: 0.12, most: 0.45 };
 
 // The height of a model in its first pose.
 function heightOf(gltf) {
@@ -88,8 +94,60 @@ function restHeight(gltf) {
   return rest || 1;
 }
 
+// The strong poses of a movement: the moments where the body moves least
+// (it turns round, lands, or holds), as times in the clip.
+function strongPoses(gltf) {
+  const clip = gltf.animations[0];
+  if (!clip) return [0];
+  const mixer = new THREE.AnimationMixer(gltf.scene);
+  const action = mixer.clipAction(clip).play();
+  const bones = [];
+  gltf.scene.traverse((c) => { if (c.isBone) bones.push(c); });
+  const steps = Math.max(2, Math.round(clip.duration * POSES.look));
+  const before = bones.map((b) => b.quaternion.clone());
+  const speed = [];
+  for (let i = 0; i <= steps; i++) {
+    action.time = (i / steps) * clip.duration;
+    mixer.update(0);
+    let moved = 0;
+    bones.forEach((b, k) => { moved += b.quaternion.angleTo(before[k]); before[k].copy(b.quaternion); });
+    speed.push(moved);
+  }
+  mixer.stopAllAction();
+  mixer.uncacheRoot(gltf.scene);
+  speed[0] = speed[1];
+  // Where it moves least, compared with the moments either side.
+  const times = [];
+  for (let i = 1; i < steps; i++) {
+    if (speed[i] <= speed[i - 1] && speed[i] < speed[i + 1]) {
+      const t = (i / steps) * clip.duration;
+      if (!times.length || t - times[times.length - 1] >= POSES.apart) times.push(t);
+    }
+  }
+  if (!times.length) times.push(0);
+  // Fill long smooth stretches (round the loop too).
+  const filled = [];
+  times.forEach((t, i) => {
+    filled.push(t);
+    const to = i + 1 < times.length ? times[i + 1] : times[0] + clip.duration;
+    const extra = Math.floor((to - t) / POSES.most);
+    for (let k = 1; k <= extra; k++) filled.push((t + ((to - t) * k) / (extra + 1)) % clip.duration);
+  });
+  return filled.sort((a, b) => a - b);
+}
+
+// The strong pose nearest to a moment of the movement (looping round).
+function nearestPose(poses, t, duration) {
+  let best = poses[0];
+  let gap = Infinity;
+  for (const pose of poses) {
+    const d = Math.min(Math.abs(pose - t), duration - Math.abs(pose - t));
+    if (d < gap) { gap = d; best = pose; }
+  }
+  return best;
+}
+
 const between = ([a, b]) => a + Math.random() * (b - a);
-const nextJump = () => (1 / JUMP.rate) * (1 + JUMP.uneven * (Math.random() * 1.6 - 0.6));
 
 export async function createSquare({ loader, surface, camera, renderer, colours }) {
   const group = new THREE.Group();
@@ -102,6 +160,7 @@ export async function createSquare({ loader, surface, camera, renderer, colours 
     const gltf = await loader.loadAsync(CROWD + name + '.glb');
     gltf.height = heightOf(gltf);
     gltf.rest = restHeight(gltf);
+    gltf.poses = strongPoses(gltf);
     return [name, gltf];
   })));
 
@@ -124,20 +183,21 @@ export async function createSquare({ loader, surface, camera, renderer, colours 
         clip = clip.clone();
         clip.tracks = clip.tracks.filter((t) => !/Hips\.position$/.test(t.name));
       }
+      // The movement runs on in `playing` (seconds into it); the body only
+      // ever shows the strong pose nearest to it.
       const action = clip ? mixer.clipAction(clip).play() : null;
-      if (action) action.timeScale = p.speed ?? 1;
       group.add(root);
-      const person = { p, root, look, mixer, action, rest: gltf.rest };
+      const person = { p, root, look, mixer, action, rest: gltf.rest, poses: gltf.poses, playing: 0 };
       everyone.push(person);
       return person;
     }),
   }));
 
   // Sets a person on their spot (a walker: `along` of the way, 0..1),
-  // knocked off it a little.
-  function place(person, along) {
+  // knocked off it by `shake` (0..1) of JUMP's amounts.
+  function place(person, along, shake) {
     const { p, root } = person;
-    const off = () => Math.random() * 2 - 1;
+    const off = () => (Math.random() * 2 - 1) * shake;
     const x = p.walk ? p.walk[0] + (p.walk[1] - p.walk[0]) * along : p.x;
     const turn = p.walk ? (p.walk[1] > p.walk[0] ? 90 : -90) : p.turn;
     root.position.set(x + off() * JUMP.shake, GROUND.y, (p.z ?? GROUND.z) + off() * JUMP.shake);
@@ -149,15 +209,15 @@ export async function createSquare({ loader, surface, camera, renderer, colours 
   let clock = 0;
   let next = 0;          // index of the next act
   let nextStart = 0.5;
-  let shown = null;      // { act, start, end, step (jumps since it came), out (jumps since it began to go, or -1) }
+  let shown = null;      // { act, start, end, step (jumps since they popped in) }
 
   function begin() {
     const act = acts[next];
     next = (next + 1) % acts.length;
-    shown = { act, start: clock, end: clock + between(act.time), step: 0, out: -1 };
+    shown = { act, start: clock, end: clock + between(act.time), step: 0 };
     // Each time from somewhere else in their movements.
     for (const one of act.cast) {
-      if (one.action) one.action.time = Math.random() * one.action.getClip().duration;
+      if (one.action) one.playing = Math.random() * one.action.getClip().duration;
     }
   }
 
@@ -175,9 +235,10 @@ export async function createSquare({ loader, surface, camera, renderer, colours 
     }
   }
 
-  // One clock for all the jumps: time since the last one, and to the next.
+  // One beat for all the jumps: the beat we are on, and the time since the
+  // last jump.
+  let beat = 0;
   let held = 0;
-  let wait = nextJump();
 
   return {
     group,
@@ -185,35 +246,34 @@ export async function createSquare({ loader, surface, camera, renderer, colours 
     update(dt) {
       clock += dt;
       if (!shown && clock >= nextStart) begin();
-      // Movements go on, but are only shown at each jump.
+      // Movements go on, but are only shown at each jump, on the beat.
       held += dt;
-      const jumped = held >= wait;
+      const now = Math.floor(clock * JUMP.rate);
+      const jumped = now !== beat;
+      beat = now;
+      // Gone, on the first jump after their time is up.
+      if (jumped && shown && clock >= shown.end) {
+        shown.act.cast.forEach((one) => { one.root.visible = false; });
+        shown = null;
+        nextStart = clock + between(GAP);
+      }
       if (jumped && shown) {
-        const { act, start, end } = shown;
-        if (shown.out < 0 && clock >= end) shown.out = 0;
-        let solid = shown.step < SILHOUETTE;   // coming
-        if (shown.out >= 0) {                  // going
-          solid = true;
-          if (shown.out >= SILHOUETTE) {       // gone
-            act.cast.forEach((one) => { one.root.visible = false; });
-            shown = null;
-            nextStart = clock + between(GAP);
-          } else shown.out++;
-        }
-        if (shown) {
-          shown.step++;
-          for (const one of act.cast) {
-            one.root.visible = true;
-            one.look.setSolid(solid);
-            one.mixer.update(held);
-            place(one, Math.min((clock - start) / (end - start), 1));
+        const { act, start } = shown;
+        // Knocked about as they arrive, less each jump, then still.
+        const shake = Math.max(0, 1 - shown.step / JUMP.settle);
+        shown.step++;
+        for (const one of act.cast) {
+          one.root.visible = true;
+          if (one.action) {
+            const duration = one.action.getClip().duration;
+            one.playing = (one.playing + held * (one.p.speed ?? 1)) % duration;
+            one.action.time = nearestPose(one.poses, one.playing, duration);
+            one.mixer.update(0);
           }
+          place(one, Math.min((clock - start) / (shown.end - start), 1), shake);
         }
       }
-      if (jumped) {
-        held = 0;
-        wait = nextJump();
-      }
+      if (jumped) held = 0;
       scaleDots();
       return jumped;
     },

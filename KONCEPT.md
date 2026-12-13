@@ -71,6 +71,6 @@ with white lettering). The flat SVG logo stays in `assets/logo/`.
 - Tried and taken out: trees from the photo of the square, the fountain, benches, a far crowd. No photo of the square in the background.
 - The close people stand behind the couch: simplified, in coarse dots, each in two colours of the palette. The dots lie on their bodies and move with them (not a still screen pattern they move under).
 - The people are the crowd characters from the earlier Sloboda project.
-- They move in jumps, like a cut-out moved by hand: the pose holds, then jumps on about 8.5 times a second, unevenly, knocked a little off its place each time. The couch guys move smoothly.
+- They move in jumps, like a cut-out moved by hand: the pose holds, then jumps on a steady beat, 8.5 times a second. Each jump shows a strong pose of the movement (where it turns round or holds), not just any moment. They are knocked about only as they arrive, then stand still. The couch guys move smoothly.
 - 2026-12-13: the square plays short acts, one at a time, on a loop in a fixed order, a few seconds each, for a fast, busy feel: two talking, someone walking by (each way), two dancing, a pair chatting on the right. One dancing alone was tried and switched off. All the same size as the first two.
-- Acts don't overlap. Coming and going: they just pop in and out, with a flat silhouette for two jumps on each side (a dot dissolve was tried and dropped). All on the jumps.
+- Acts don't overlap and switch quickly (2–3 s each, almost no gap). They just pop in and out on a jump, no transition. Tried and dropped: a dot dissolve, a silhouette flash, a silhouette melting into the dots.

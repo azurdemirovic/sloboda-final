@@ -11,9 +11,6 @@
   brightness: shifts the whole model towards front (+) or back (-).
   contrast:   pushes light and dark further apart.
 
-  solid: 1 = the model is one flat shape in its back colour, a silhouette
-  (0 when not in use).
-
   The dots normally lie still on the screen and the model moves under them.
   With { stick: true } they lie on the model instead (on its body as it
   stands at rest), so they move with it: setScale() then says how many
@@ -33,7 +30,6 @@ export const DITHER_GLSL = /* glsl */`
   uniform float uCellPx;
   uniform float uBrightness;
   uniform float uContrast;
-  uniform float uSolid;
 
 ${SIMPLEX_GLSL}
 
@@ -60,7 +56,7 @@ export const DITHER_APPLY = /* glsl */`
     float lum = dot(seen, vec3(0.2126, 0.7152, 0.0722));
     lum = clamp((lum - 0.5) * uContrast + 0.5 + uBrightness, 0.0, 1.0);
     vec2 cell = floor(gl_FragCoord.xy / max(uCellPx, 1.0));
-    vec3 pick = uSolid > 0.5 ? uBack : (lum > ditherThreshold(cell) ? uFront : uBack);
+    vec3 pick = lum > ditherThreshold(cell) ? uFront : uBack;
     gl_FragColor.rgb = sRGBTransferEOTF(vec4(pick, 1.0)).rgb;
   }
 `;
@@ -81,7 +77,6 @@ export function ditherUniforms(params, pixelRatio) {
     uCellPx:     { value: 2 },
     uBrightness: { value: 0 },
     uContrast:   { value: 1 },
-    uSolid:      { value: 0 },
   };
   setDither(uniforms, params, pixelRatio);
   return uniforms;
@@ -161,8 +156,6 @@ export function createDitherSurface({ pixelRatio = 1 } = {}) {
         params,
         apply: () => setDither(uniforms, params, pixelRatio),
         setScale: (pxPerUnit) => { if (stick) uniforms.uPxPerUnit.value = pxPerUnit; },
-        // A flat silhouette or not.
-        setSolid: (on) => { uniforms.uSolid.value = on ? 1 : 0; },
       };
     },
   };
