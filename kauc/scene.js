@@ -10,6 +10,7 @@ import { createDitherSurface } from './shaders/dither.js';
 import { createCarpet } from './carpet.js';
 import { createLens } from './shaders/lens.js';
 import { createSquare } from './square.js';
+import { createCameraPanel } from './camera-panel.js';
 
 /* ── Settings ─────────────────────────────────────────────── */
 // Colour sets. Each one colours everything:
@@ -94,8 +95,8 @@ const PALETTES = {
     mixer:   ['#34454c', '#afd472'],
     carpet:  ['#111314', '#a5c8d1'],
   },
-  sienna: {   // the first one: warm ochre
-    background: '#bb7125',
+  sienna: {   // the first one: teal, indigo and green (background was warm ochre '#bb7125')
+    background: '#000000',
     couch:   ['#077783', '#ebdfcc'],
     person2: ['#a36aa5', '#f8b6ba'],
     person3: ['#4b1306', '#cc4306'],
@@ -214,7 +215,7 @@ const PALETTES = {
     carpet:  ['#4f4086', '#b5b1d8'],
   },
 };
-const LOOK = { palette: 'cinnamon' };   // chosen 2026-12-13
+const LOOK = { palette: 'sienna' };   // trying 2026-12-13 (was cinnamon)
 const look = () => PALETTES[LOOK.palette];
 // The square's colours; a palette without its own takes them from its models.
 const squareColours = (p) => p.square ?? {
@@ -633,19 +634,19 @@ function tick() {
   backRenderer.render(backScene, camera);
 }
 
-loadAll().then(() => {
+// The couch and the square behind load together, and come in together, so
+// the people behind are already there from the first frame.
+const squareLoad = createSquare({ loader, surface, camera, renderer: backRenderer, colours: squareColours(look()) });
+
+Promise.all([loadAll(), squareLoad]).then(([, s]) => {
+  square = s;
+  backdrop.add(s.group);
   measure();
   frame();
   applyLight();
   applyPalette();
+  createCameraPanel(FRAME, frame);   // temporary: trying camera positions
   renderer.setAnimationLoop(tick);
   canvas.classList.add('is-ready');
-
-  // The square behind comes in once it has loaded.
-  createSquare({ loader, surface, camera, renderer: backRenderer, colours: squareColours(look()) }).then((s) => {
-    square = s;
-    backdrop.add(s.group);
-    backCanvas.classList.add('is-ready');
-  });
-
+  backCanvas.classList.add('is-ready');
 }).catch((err) => console.error('Couch scene failed to load:', err));

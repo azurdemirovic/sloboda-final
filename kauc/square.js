@@ -1,10 +1,12 @@
 /*
   Behind the couch: a busy square, shown in short acts on a loop. People pop
   in for a few seconds and pop out again: people talking, walking by,
-  dancing, a big crowd, a dancer with people watching (ACTS). One
-  act at a time, always in this order, with a short gap between.
+  dancing, a big crowd, a dancer with people watching (ACTS), always in
+  this order.
 
-  They just pop in and pop out, on a jump, with no fade.
+  From one act to the next is a cut on the beat: on one jump the old act
+  pops out and the new one pops in, all at once, so it is never empty. No
+  fades.
 
   Everyone is simplified, in coarse dots, in two colours of the palette,
   and moves in jumps, like a cut-out moved by hand: the pose holds, then
@@ -14,6 +16,9 @@
   pose reads clearly. They are knocked about a little only as they arrive,
   then stand still in place. Popping in and out, and the walker's steps,
   happen on the jumps.
+
+  The jumps can be turned off (JUMP.on): then they move smoothly, and
+  acts change the moment their time is up.
 
   createSquare({ loader, surface, camera, renderer, colours })
     → { group, update(dt) → true when they jumped, recolour(colours) }
@@ -90,18 +95,17 @@ const ACTS = [
   ] },
 ];
 
-// The empty gap between acts, in seconds: [shortest, longest].
-const GAP = [0.05, 0.25];
-
 
 // Their dots (colours come from the palette).
 const DOTS = { type: '4x4', size: 1, brightness: 0, contrast: 3.5 };
 
-// Jumps: how many a second (a steady beat), and, as people arrive, how far
-// each pose is knocked off its place: shake (world units), shakeTurn and
-// shakeLean (degrees; lean = tipping to the side), over the first
-// `settle` jumps, less each time; then they stand still.
-const JUMP = { rate: 8.5, shake: 0.35, shakeTurn: 1.5, shakeLean: 0, settle: 3 };
+// Jumps: `on` false and they move smoothly instead, with no shake, and
+// acts change the moment their time is up. When on: how many a second (a
+// steady beat), and, as people arrive, how far each pose is knocked off its
+// place: shake (world units), shakeTurn and shakeLean (degrees; lean =
+// tipping to the side), over the first `settle` jumps, less each time; then
+// they stand still.
+const JUMP = { on: true, rate: 8.5, shake: 0.35, shakeTurn: 1.5, shakeLean: 0, settle: 3 };
 
 // Strong poses: the movement is looked at this many times a second, and
 // poses closer together than `apart` seconds count as one; where there is
@@ -241,21 +245,41 @@ export async function createSquare({ loader, surface, camera, renderer, colours 
     root.rotation.set(0, deg(turn + off() * JUMP.shakeTurn), deg(off() * JUMP.shakeLean), 'ZXY');
   }
 
-  /* The loop: the act on now (or none, in a gap), and when the next comes. */
+  /* The loop: the act on now, and when it ends. */
   let clock = 0;
   let next = 0;          // index of the next act
-  let nextStart = 0.5;
-  let shown = null;      // { act, start, end, length, step (jumps since they popped in) }
+  const firstAt = 0;     // seconds before the first act: there from the start
+  let shown = null;      // { act, end }
 
   function begin() {
     const act = acts[next];
     next = (next + 1) % acts.length;
     const length = between(act.time);
-    shown = { act, start: clock, end: clock + length, length, step: 0 };
-    // Each time from somewhere else in their movements.
+    shown = { act, end: clock + length };
     for (const one of act.cast) {
+      one.root.visible = true;
+      one.start = clock;      // a walker sets off when the act begins
+      one.length = length;    // and is across when it ends
+      one.since = 0;          // jumps since they popped in
+      // Each time from somewhere else in their movements.
       if (one.action) one.playing = Math.random() * one.action.getClip().duration;
     }
+  }
+
+  // A person's next jump: on to the strong pose nearest to where their
+  // movement has got to, and onto their spot, knocked about as they arrive
+  // (less each jump, then still). With jumps off: just where their
+  // movement has got to, on their spot.
+  function jump(one) {
+    if (one.action) {
+      const duration = one.action.getClip().duration;
+      one.playing = (one.playing + held * (one.p.speed ?? 1)) % duration;
+      one.action.time = JUMP.on ? nearestPose(one.poses, one.playing, duration) : one.playing;
+      one.mixer.update(0);
+    }
+    const shake = JUMP.on ? Math.max(0, 1 - one.since / JUMP.settle) : 0;
+    place(one, Math.min((clock - one.start) / one.length, 1), shake);
+    one.since++;
   }
 
   // Screen pixels one of a person's own units takes, from how far away
@@ -272,45 +296,48 @@ export async function createSquare({ loader, surface, camera, renderer, colours 
     }
   }
 
-  // One beat for all the jumps: the beat we are on, and the time since the
-  // last jump.
-  let beat = 0;
-  let held = 0;
+  // One beat for all the jumps, counted in whole screen frames, so every
+  // pose holds for exactly as long as the others (in seconds, the beat would
+  // fall between frames and the holds would come out uneven, which reads as
+  // lag). The screen's refresh rate is worked out from the frame times and
+  // snapped to a usual one; a jump comes every `every` frames, the nearest
+  // to JUMP.rate, and the movements go on by exactly that much each jump.
+  const RATES = [30, 60, 72, 90, 100, 120, 144, 165, 240];
+  let frameTime = 1 / 60;   // smoothed
+  let frames = Infinity;    // frames since the last jump (the first frame jumps)
+  let held = 0;             // time since the last jump (jumps off)
+  function refresh() {
+    const hz = 1 / frameTime;
+    return RATES.reduce((a, b) => (Math.abs(b - hz) < Math.abs(a - hz) ? b : a));
+  }
 
   return {
     group,
 
     update(dt) {
       clock += dt;
-      if (!shown && clock >= nextStart) begin();
       // Movements go on, but are only shown at each jump, on the beat.
-      held += dt;
-      const now = Math.floor(clock * JUMP.rate);
-      const jumped = now !== beat;
-      beat = now;
-      // Gone, on the first jump after their time is up.
-      if (jumped && shown && clock >= shown.end) {
-        shown.act.cast.forEach((one) => { one.root.visible = false; });
-        shown = null;
-        nextStart = clock + between(GAP);
+      if (dt > 0 && dt < 0.1) frameTime += (dt - frameTime) * 0.05;
+      frames++;
+      let jumped = true;
+      if (JUMP.on) {
+        const hz = refresh();
+        const every = Math.max(1, Math.round(hz / JUMP.rate));
+        jumped = frames >= every;
+        held = every / hz;
+      } else {
+        held += dt;
       }
-      if (jumped && shown) {
-        const { act, start } = shown;
-        // Knocked about as they arrive, less each jump, then still.
-        const shake = Math.max(0, 1 - shown.step / JUMP.settle);
-        shown.step++;
-        for (const one of act.cast) {
-          one.root.visible = true;
-          if (one.action) {
-            const duration = one.action.getClip().duration;
-            one.playing = (one.playing + held * (one.p.speed ?? 1)) % duration;
-            one.action.time = nearestPose(one.poses, one.playing, duration);
-            one.mixer.update(0);
-          }
-          place(one, Math.min((clock - start) / shown.length, 1), shake);
+      if (jumped) {
+        frames = 0;
+        // Time for the next act: the cut, all on this jump (or frame).
+        if (shown ? clock >= shown.end : clock >= firstAt) {
+          shown?.act.cast.forEach((one) => { one.root.visible = false; });
+          begin();
         }
+        if (shown) shown.act.cast.forEach(jump);
+        if (!JUMP.on) held = 0;
       }
-      if (jumped) held = 0;
       scaleDots();
       return jumped;
     },

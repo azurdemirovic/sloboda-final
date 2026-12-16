@@ -71,9 +71,9 @@ with white lettering). The flat SVG logo stays in `assets/logo/`.
 - Tried and taken out: trees from the photo of the square, the fountain, benches, a far crowd. No photo of the square in the background.
 - The close people stand behind the couch: simplified, in coarse dots, each in two colours of the palette. The dots lie on their bodies and move with them (not a still screen pattern they move under).
 - The people are the crowd characters from the earlier Sloboda project.
-- They move in jumps, like a cut-out moved by hand: the pose holds, then jumps on a steady beat, 8.5 times a second. Each jump shows a strong pose of the movement (where it turns round or holds), not just any moment. They are knocked about only as they arrive, then stand still. The couch guys move smoothly.
+- They move in jumps (tried smooth on 2026-12-16 and went back; JUMP.on in square.js turns them off): they move like a cut-out moved by hand, the pose holding and jumping on a steady beat, about 8.5 times a second, counted in whole screen frames so every pose holds exactly as long as the others (7 frames on a 60 Hz screen; uneven holds read as lag), each jump showing a strong pose of the movement (where it turns round or holds), knocked about only as they arrive.
 - 2026-12-13: the square plays short acts, one at a time, on a loop in a fixed order, a few seconds each, for a fast, busy feel: two talking, someone walking by (each way), two dancing, a pair chatting on the right. One dancing alone was tried and switched off. All the same size as the first two.
-- Acts don't overlap and switch quickly (2–3 s each, almost no gap). They just pop in and out on a jump, no transition. Tried and dropped: a dot dissolve, a silhouette flash, a silhouette melting into the dots.
+- Acts switch quickly (2–3 s each). From one act to the next is a cut on the beat: the old act pops out and the new one pops in on the same jump, so it's never empty (an empty gap between acts read as a blink). Tried and dropped: swapping people in one at a time, a dot dissolve, a silhouette flash, a silhouette melting into the dots.
 
 ## Couch scene: dropped, 2026-12-13
 
@@ -82,3 +82,9 @@ with white lettering). The flat SVG logo stays in `assets/logo/`.
 - The background is black now (was the cinnamon pink).
 - Acts behind, chosen 2026-12-13 (in this order, on a loop): talk, walk by, dance, chat, walk back, a crowd of 10 all round behind the couch, two walking together, three talking in a ring, a dance trio, one dancing with two watching. Tried and dropped: two walkers crossing, a couple dancing close, a line of five dancers, a walker passing dancers, talking and dancing at once, someone playing records at the back.
 - The square behind is much softer and punchier: blurred about 6 px, with stronger contrast and saturation.
+
+## Morning scene: grandpa with the newspaper (started 2026-12-16)
+
+- A new scene, the one Sloboda starts on: a grandpa reading the newspaper at a table outside. The site turns to the couch scene from it in a rotary motion, like a turning stage.
+- Built on its own page first (`jutro/`), to be joined with the couch later. It uses the couch scene's camera exactly, fitted to where the couch stands, so both are seen from the same place.
+- So far: one chair, the grandpa sitting on it with a looping sitting idle (from Mixamo), his arms lifted on top of the idle to hold the newspaper open in front of him. The table is out of sight for now, the second chair dropped. The lens is a touch wider than the couch scene (fov 117 against 114).
